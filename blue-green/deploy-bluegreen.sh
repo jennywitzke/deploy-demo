@@ -13,7 +13,14 @@ echo "live: $LIVE   idle: $IDLE   deploying $NEW to $IDLE"
 set_env "$KEY" "$NEW"
 docker compose up -d --no-deps "$IDLE"                       # 1. deploy to the idle environment
 
-# deliberately disabled wait_healthy and smoke to test CI assertion
+if ! wait_healthy "$(docker compose ps -q "$IDLE")" 30; then # 2. is it ready?
+  echo "!! $IDLE did not become healthy. Nothing was switched: $LIVE is still live." >&2
+  exit 1
+fi
+if ! smoke "http://localhost:$PORT/" 10; then                # 3. test it directly, without the router
+  echo "!! smoke test of $IDLE failed. Nothing was switched: $LIVE is still live." >&2
+  exit 1
+fi
 
 ./switch.sh "$IDLE"                                          # 4. the switch
 echo "rollback is one command:  ./switch.sh $LIVE"
