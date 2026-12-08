@@ -40,7 +40,7 @@ case "$SCENARIO" in
      printf 'BLUE_VERSION=1.0.0\nGREEN_VERSION=1.0.0\n' > .env
      ./switch.sh blue
      docker compose up -d --wait)
-    run_with_traffic bash -c 'cd blue-green && ./deploy-bluegreen.sh 2.0.0'
+    run_with_traffic bash -c 'cd blue-green && ./deploy-bluegreen.sh 2.1.0-broken'
     assert_no_errors
     assert_final_version 2.0.0
     ;;
