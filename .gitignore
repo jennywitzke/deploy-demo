@@ -1,0 +1,8 @@
+.env
+.live
+.state
+.deployed-*
+probe*.log
+router/upstream.conf
+jar.txt
+ci/probe-*.log
